@@ -1,0 +1,39 @@
+/* Mensajes que muestra el controlador (errores y avisos) */
+.alerta-error {
+    background-color: #fdecea;
+    border: 1px solid #e5a5a0;
+    color: #a12622;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+}
+
+.alerta-error ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.alerta-ok {
+    background-color: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    color: #1b4332;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+}
+
+/* Botón para ver u ocultar la contraseña */
+.pass-wrap {
+    position: relative;
+}
+
+.btn-ver-pass {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #52796f;
+}

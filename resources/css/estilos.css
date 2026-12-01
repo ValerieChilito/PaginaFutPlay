@@ -1,0 +1,307 @@
+/* ===========================================================
+   FutPlay - Estilos de las páginas públicas
+   (inicio, login, registro y recuperar contraseña)
+   Paleta: verdes #1b4332 / #2d6a4f / #52b788, texto blanco y gris claro
+   =========================================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: #333;
+    background-color: #f4f7f6;
+}
+
+/* Fondo de las páginas con formulario */
+body.pagina-formulario {
+    background: #f4f7f6 url('../images/FondoFormularios.png') center / cover no-repeat fixed;
+}
+
+/* ---------- Barra superior ---------- */
+.header-principal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 40px;
+    background-color: #1b4332;
+}
+
+.logo-img {
+    max-height: 48px;
+    width: auto;
+    display: block;
+}
+
+.navegacion {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.nav-btn {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 30px;
+    border: 1px solid transparent;
+    background-color: rgba(255, 255, 255, 0.1);
+    transition: background-color 0.2s;
+}
+
+.nav-btn:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.nav-btn.active {
+    background-color: rgba(82, 183, 136, 0.2);
+    border-color: #52b788;
+}
+
+.nav-btn.btn-highlight {
+    background-color: #52b788;
+    color: #ffffff;
+}
+
+.nav-btn.btn-highlight:hover,
+.nav-btn.btn-highlight.active {
+    background-color: #40916c;
+}
+
+/* ---------- Banner de bienvenida (inicio): aquí va el GIF ---------- */
+.banner-bienvenida {
+    color: #ffffff;
+    text-align: center;
+    padding: 6rem 1rem;
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+        url('../images/FondoPaginaInicio.gif') center / cover no-repeat;
+}
+
+.banner-bienvenida h1 {
+    font-size: 2.3rem;
+    margin-bottom: 8px;
+}
+
+.banner-bienvenida p {
+    font-size: 1.1rem;
+}
+
+.btn-principal {
+    display: inline-block;
+    background-color: #2d6a4f;
+    color: #ffffff;
+    padding: 14px 32px;
+    border: 2px solid #52b788;
+    border-radius: 40px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 22px;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.btn-principal:hover {
+    background-color: #40916c;
+    transform: translateY(-2px);
+}
+
+/* ---------- Tarjetas de inicio ---------- */
+.contenedor-cards {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 2.5rem 2rem 3rem;
+    flex: 1;
+}
+
+.card-feature {
+    background-color: #ffffff;
+    border: 1px solid #e3e9e6;
+    border-radius: 12px;
+    padding: 1.6rem 20px 1.3rem;
+    width: 300px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-feature:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+}
+
+.card-icon {
+    font-size: 2.6rem;
+    color: #2d6a4f;
+    margin-bottom: 14px;
+}
+
+.card-feature h3 {
+    color: #1b4332;
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+}
+
+.card-feature p {
+    color: #555;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.card-badge {
+    display: block;
+    margin-top: 18px;
+    background-color: #d8f3dc;
+    color: #1b4332;
+    padding: 8px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+/* ---------- Formularios (login, registro, recuperar) ---------- */
+main.pagina-formulario {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 1rem;
+}
+
+.contenedor-formulario {
+    width: 100%;
+    max-width: 460px;
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 2rem;
+    border-radius: 10px;
+    border-top: 5px solid #2d6a4f;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.contenedor-formulario h2 {
+    text-align: center;
+    color: #1b4332;
+    margin-bottom: 1.2rem;
+}
+
+.contenedor-formulario label {
+    display: block;
+    margin: 12px 0 5px;
+    font-weight: 600;
+    color: #1b3b2b;
+}
+
+.contenedor-formulario input,
+.contenedor-formulario select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #b7c9bf;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background-color: #ffffff;
+}
+
+.contenedor-formulario input:focus,
+.contenedor-formulario select:focus {
+    outline: none;
+    border-color: #2d6a4f;
+    box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.35);
+}
+
+.btn-submit {
+    width: 100%;
+    margin-top: 22px;
+    padding: 12px;
+    background-color: #2d6a4f;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-submit:hover {
+    background-color: #1b4332;
+}
+
+.form-footer-link,
+.login-link {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.form-footer-link a,
+.login-link a {
+    color: #2d6a4f;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.form-footer-link a:hover,
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Pie de página ---------- */
+.footer {
+    background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
+                url('../images/FondoPieDePagina.jpg') center / cover;
+    color: #e8f5e9;
+    text-align: center;
+    padding: 22px 1rem;
+}
+
+.footer p {
+    margin-bottom: 6px;
+}
+
+.redes-sociales {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.redes-sociales a {
+    color: #ffffff;
+    background-color: #2d6a4f;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.redes-sociales a:hover {
+    background-color: #52b788;
+    transform: translateY(-3px);
+}
+
+/* ---------- Pantallas pequeñas ---------- */
+@media (max-width: 600px) {
+    .header-principal {
+        justify-content: center;
+        padding: 8px 12px;
+    }
+
+    .banner-bienvenida h1 {
+        font-size: 1.7rem;
+    }
+}
