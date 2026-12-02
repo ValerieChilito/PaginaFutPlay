@@ -1,36 +1,15 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FutPlay - Plataforma de Torneos</title>
+@extends('layouts.publico')
 
-    <!-- Librería de Iconos FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+@section('titulo', 'FutPlay - Plataforma de Torneos')
+@section('menuActivo', 'inicio')
 
-    <!-- Librería SweetAlert2 para mensajes emergentes -->
+@push('cabeza')
+    @vite(['resources/css/paginas/inicio.css', 'resources/css/componentes/modales.css'])
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>window.FUTPLAY_RUTAS = { login: "{{ route('login') }}", registro: "{{ route('registro') }}" };</script>
-    @vite(['resources/js/main.js'])
+@endpush
 
-    @vite(['resources/css/estilos.css'])
-</head>
-<body>
-
-    <header class="header-principal">
-        <div class="logo-container">
-            <a href="{{ route('inicio') }}">
-                <img src="{{ Vite::asset('resources/images/LogoFP.png') }}" alt="Logo FutPlay" class="logo-img">
-            </a>
-        </div>
-        <nav class="navegacion">
-            <a href="{{ route('inicio') }}" class="nav-btn active"><i class="fa-solid fa-house"></i> Inicio</a>
-            <a href="{{ route('login') }}" class="nav-btn"><i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión</a>
-            <a href="{{ route('registro') }}" class="nav-btn btn-highlight"><i class="fa-solid fa-user-plus"></i> Registrarse</a>
-        </nav>
-    </header>
-
-    <!-- Banner con botón dinámico -->
+@section('contenido')
     <section class="banner-bienvenida">
         <h1>Bienvenido a la Plataforma de Torneos FutPlay</h1>
         <p>¡Organiza, compite y gestiona tus equipos y estadísticas en un solo lugar!</p>
@@ -39,7 +18,6 @@
         </button>
     </section>
 
-    <!-- Las 3 Tablas / Tarjetas Interactivas -->
     <section class="contenedor-cards">
         <div class="card-feature" id="cardGestion">
             <div class="card-icon"><i class="fa-solid fa-people-group"></i></div>
@@ -63,16 +41,9 @@
         </div>
     </section>
 
-    <footer class="footer">
-        <p>© 2026 FutPlay - Proyecto Formativo SENA ADSO</p>
-        <p>¡Encuéntranos también en nuestras redes!</p>
-        <div class="redes-sociales">
-            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
-            <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-            <a href="#" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
-        </div>
-    </footer>
-</body>
-</html>
+    <script type="application/json" id="datos-inicio">@json($datosInicio, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
+@endsection
+
+@push('scripts')
+    @vite(['resources/js/paginas/inicio.js'])
+@endpush

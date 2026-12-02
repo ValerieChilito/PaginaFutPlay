@@ -2,61 +2,52 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PerfilProfesional;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 
 class ControladorTarifa extends Controller
 {
     public function guardar(Request $request)
     {
         $sesion = $request->session()->get('usuario');
+        $rol = $sesion['rolCodigo'];
+        $limites = config('limites.' . $rol);
 
-        // Solo el árbitro puede fijar su tarifa
-        if (!$sesion || ($sesion['rolCodigo'] ?? null) !== 'arbitro') {
-            return redirect()->route('login');
+        session()->flash('seccion', $rol === 'arbitro' ? 'perfil-arbitral' : 'mi-sueldo');
+
+        $reglas = [
+            'sueldo' => ['bail', 'required', 'integer', function ($atributo, $valor, $fail) use ($limites) {
+                if ((int) $valor < 0) {
+                    $fail('El sueldo no puede ser negativo.');
+                } elseif ((int) $valor < $limites['min'] || (int) $valor > $limites['max']) {
+                    $fail('El sueldo debe estar entre $' . number_format($limites['min'], 0, ',', '.') . ' y $' . number_format($limites['max'], 0, ',', '.') . '.');
+                }
+            }],
+        ];
+
+        $mensajes = [
+            'sueldo.required' => 'Escribe el sueldo.',
+            'sueldo.integer' => 'El sueldo debe ser un número entero en pesos, sin puntos ni símbolos.',
+        ];
+
+        $campos = ['sueldo'];
+
+        if ($rol === 'arbitro') {
+            $reglas['categoria'] = ['required', 'in:Aficionado / Local,Departamental / Liga,Nacional / Profesional'];
+            $reglas['experiencia'] = ['required', 'integer', 'between:0,60'];
+            $mensajes['categoria.in'] = 'Selecciona una categoría arbitral válida.';
+            $mensajes['experiencia.between'] = 'Los años de experiencia deben estar entre 0 y 60.';
+            $mensajes['experiencia.integer'] = 'Los años de experiencia deben ser un número entero.';
+            $campos = ['sueldo', 'categoria', 'experiencia'];
         }
 
-        $tarifas = config('tarifas');
-        $niveles = array_keys($tarifas);
+        $datos = $request->validate($reglas, $mensajes);
 
-        $validador = Validator::make($request->all(), [
-            'nivel'     => ['required', 'in:' . implode(',', $niveles)],
-            'categoria' => ['required', 'string'],
-            'tarifa'    => ['required', 'integer', 'min:1'],
-        ], [
-            'nivel.in'        => 'Selecciona un nivel válido.',
-            'tarifa.required' => 'Escribe la tarifa.',
-            'tarifa.integer'  => 'La tarifa debe ser un número entero, sin puntos ni símbolos.',
-        ]);
+        PerfilProfesional::updateOrCreate(
+            ['id_persona' => $sesion['id_persona']],
+            array_merge(['rol' => $rol], collect($datos)->only($campos)->all())
+        );
 
-        if ($validador->fails()) {
-            return back()->withInput()->withErrors($validador);
-        }
-
-        $nivel     = $request->input('nivel');
-        $categoria = $request->input('categoria');
-        $tarifa    = (int) $request->input('tarifa');
-
-        // La categoría debe existir dentro del nivel elegido
-        if ($categoria === 'etiqueta' || !isset($tarifas[$nivel][$categoria])) {
-            return back()->withInput()->withErrors(['tarifa' => 'Selecciona una categoría válida.']);
-        }
-
-        [$min, $max] = $tarifas[$nivel][$categoria];
-
-        if ($tarifa < $min || $tarifa > $max) {
-            $rango = $min === $max
-                ? '$' . number_format($min, 0, ',', '.')
-                : '$' . number_format($min, 0, ',', '.') . ' y $' . number_format($max, 0, ',', '.');
-
-            return back()->withInput()->withErrors([
-                'tarifa' => 'La tarifa para esta categoría debe estar entre ' . $rango . ' COP por partido.',
-            ]);
-        }
-
-        // Aquí guardas la tarifa (en tu repositorio / base de datos)
-        // $this->repositorio->guardarTarifa($sesion['correo'], $nivel, $categoria, $tarifa);
-
-        return back()->with('mensaje', 'Tarifa guardada correctamente.');
+        return redirect()->route('panel.' . $rol)->with('mensaje', 'Tus datos se guardaron correctamente.');
     }
 }

@@ -1,4 +1,3 @@
-{{-- Mensajes de aviso y de error (antes los armaba el controlador con HTML). Usa las clases de alertas.css --}}
 @if (session('mensaje'))
     <div class="alerta-ok">{{ session('mensaje') }}</div>
 @endif

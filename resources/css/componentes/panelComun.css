@@ -1,0 +1,6 @@
+.fila-vacia { text-align: center; padding: 20px; color: #888; }
+.tabla-scroll { overflow-x: auto; }
+.form-en-linea { display: inline; }
+.formulario-oculto { display: none; }
+.texto-suave { color: #777; }
+.alerta-ok, .alerta-error { margin-bottom: 14px; }

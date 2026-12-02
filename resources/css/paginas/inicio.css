@@ -1,0 +1,97 @@
+.banner-bienvenida {
+    color: #ffffff;
+    text-align: center;
+    padding: 6rem 1rem;
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+        url('../../images/FondoPaginaInicio.gif') center / cover no-repeat;
+}
+
+.banner-bienvenida h1 {
+    font-size: 2.3rem;
+    margin-bottom: 8px;
+}
+
+.banner-bienvenida p {
+    font-size: 1.1rem;
+}
+
+.btn-principal {
+    display: inline-block;
+    background-color: #2d6a4f;
+    color: #ffffff;
+    padding: 14px 32px;
+    border: 2px solid #52b788;
+    border-radius: 40px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 22px;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.btn-principal:hover {
+    background-color: #40916c;
+    transform: translateY(-2px);
+}
+
+.contenedor-cards {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 2.5rem 2rem 3rem;
+    flex: 1;
+}
+
+.card-feature {
+    background-color: #ffffff;
+    border: 1px solid #e3e9e6;
+    border-radius: 12px;
+    padding: 1.6rem 20px 1.3rem;
+    width: 300px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-feature:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+}
+
+.card-icon {
+    font-size: 2.6rem;
+    color: #2d6a4f;
+    margin-bottom: 14px;
+}
+
+.card-feature h3 {
+    color: #1b4332;
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+}
+
+.card-feature p {
+    color: #555;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.card-badge {
+    display: block;
+    margin-top: 18px;
+    background-color: #d8f3dc;
+    color: #1b4332;
+    padding: 8px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    .banner-bienvenida h1 {
+        font-size: 1.7rem;
+    }
+}

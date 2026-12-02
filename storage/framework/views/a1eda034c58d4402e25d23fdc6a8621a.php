@@ -1,4 +1,3 @@
-
 <?php if(session('mensaje')): ?>
     <div class="alerta-ok"><?php echo e(session('mensaje')); ?></div>
 <?php endif; ?>

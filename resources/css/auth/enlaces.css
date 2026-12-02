@@ -1,0 +1,18 @@
+.form-footer-link,
+.login-link {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.form-footer-link a,
+.login-link a {
+    color: #2d6a4f;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.form-footer-link a:hover,
+.login-link a:hover {
+    text-decoration: underline;
+}

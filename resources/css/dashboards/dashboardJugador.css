@@ -1,0 +1,8 @@
+.espaciado-superior { margin-top: 30px; }
+.estado-badge.sancionado { background: #f8d7da; color: #721c24; }
+.texto-ok { color: #15803d; font-weight: bold; }
+.texto-error { color: #b91c1c; font-weight: bold; }
+.form-inscribir { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.form-inscribir input { padding: 7px; border: 1px solid #ced4da; border-radius: 6px; max-width: 170px; }
+.btn-ver { background: #1b4332; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+.detalle-partido { text-align: left; font-size: 1rem; line-height: 1.8; }

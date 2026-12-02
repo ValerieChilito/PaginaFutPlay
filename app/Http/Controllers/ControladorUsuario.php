@@ -2,141 +2,197 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\IntentoLogin;
+use App\Models\Telefono;
+use App\Models\UsuarioBD;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Validator;
-use App\Models\UsuarioBD;
-use App\Models\Telefono;
-use Illuminate\Support\Facades\DB;
-use App\Models\Torneo;
 
-// Controlador: recibe los datos por POST, los valida (backend), usa el modelo y decide qué vista mostrar.
-// Mantiene la lógica y los mensajes del ControladorUsuario del MVC.
 class ControladorUsuario extends Controller
 {
-    private int $maxIntentos = 5;
-    private int $segundosBloqueo = 60;
-
-    // código del rol => texto que se muestra
     private array $roles = [
-        'jugador'     => 'Jugador',
+        'jugador' => 'Jugador',
         'organizador' => 'Organizador de Torneos',
-        'arbitro'     => 'Árbitro',
-        'entrenador'  => 'Entrenador',
-        'administrador'  => 'Administrador',
+        'arbitro' => 'Árbitro',
+        'entrenador' => 'Entrenador',
+        'administrador' => 'Administrador',
     ];
 
-    // código del rol => vista del panel
-    private array $paneles = [
-        'jugador'     => 'dashboard',
-        'organizador' => 'dashboard-organizador',
-        'arbitro'     => 'dashboard-arbitro',
-        'entrenador'  => 'dashboard-entrenador',
-        'administrador' => 'dashboard-administrador',
-    ];
-
-    // Dominios de correo permitidos al registrarse
     private array $dominios = [
         'gmail.com', 'hotmail.com', 'hotmail.es', 'outlook.com', 'outlook.es',
         'live.com', 'msn.com', 'yahoo.com', 'yahoo.es', 'yahoo.com.co',
         'icloud.com', 'proton.me', 'protonmail.com', 'misena.edu.co', 'sena.edu.co',
     ];
 
-    // ---------- Página de inicio ----------
     public function inicio()
     {
-        return view('inicio');
+        $posiciones = DB::table('clasificacion')
+            ->join('equipo', 'equipo.id_equipo', '=', 'clasificacion.id_equipo')
+            ->orderByDesc('clasificacion.puntos')
+            ->orderByDesc('clasificacion.goles_diferencia')
+            ->limit(5)
+            ->get(['equipo.nombre', 'clasificacion.partidos_jugados as pj', 'clasificacion.partidos_ganados as pg', 'clasificacion.puntos as pts']);
+
+        $partidos = DB::table('partido')
+            ->join('equipo as local', 'local.id_equipo', '=', 'partido.id_equipo_local')
+            ->join('equipo as visitante', 'visitante.id_equipo', '=', 'partido.id_equipo_visitante')
+            ->join('torneo', 'torneo.id_torneo', '=', 'partido.id_torneo')
+            ->where('partido.estado', 'Programado')
+            ->whereDate('partido.fecha', '>=', now()->toDateString())
+            ->orderBy('partido.fecha')
+            ->orderBy('partido.hora')
+            ->limit(5)
+            ->get([
+                'local.nombre as local',
+                'visitante.nombre as visitante',
+                'partido.fecha',
+                'partido.hora',
+                'torneo.cancha',
+            ]);
+
+        return view('inicio', [
+            'datosInicio' => ['posiciones' => $posiciones, 'partidos' => $partidos],
+        ]);
     }
 
-    // ---------- Iniciar sesión ----------
     public function mostrarLogin()
     {
         if (session()->has('usuario')) {
             return redirect()->route('panel');
         }
+
         return view('login');
     }
 
     public function login(Request $request)
     {
-        $correo = trim((string) $request->input('correo', ''));
+        $correo = strtolower(trim((string) $request->input('correo', '')));
         $contrasena = (string) $request->input('contrasena', '');
+        $maxIntentos = config('limites.bloqueo.intentos');
+        $minutosBloqueo = config('limites.bloqueo.minutos');
 
         if ($correo === '' || $contrasena === '') {
             return back()->withInput(['correo' => $correo])
                 ->withErrors(['login' => 'Escribe tu correo y tu contraseña.']);
         }
 
-        // Bloqueo temporal tras intentos fallidos (por correo + IP)
-        $clave = 'login|' . strtolower($correo) . '|' . $request->ip();
+        $registro = IntentoLogin::firstOrNew(['correo' => $correo]);
 
-        if (RateLimiter::tooManyAttempts($clave, $this->maxIntentos)) {
-            $espera = RateLimiter::availableIn($clave);
-            return back()->withInput(['correo' => $correo])
-                ->withErrors(['login' => 'Demasiados intentos fallidos. Intenta de nuevo en ' . $espera . ' segundos.']);
+        if ($registro->bloqueado_hasta) {
+            $restante = $registro->bloqueado_hasta->timestamp - now()->timestamp;
+
+            if ($restante > 0) {
+                return back()->withInput(['correo' => $correo])
+                    ->withErrors(['login' => 'Acceso bloqueado temporalmente por superar los ' . $maxIntentos . ' intentos. Intenta de nuevo en ' . intdiv($restante, 60) . ' min ' . ($restante % 60) . ' s.']);
+            }
+
+            $registro->intentos = 0;
+            $registro->bloqueado_hasta = null;
         }
 
-        // Comprueba las credenciales contra los usuarios registrados (contraseña con hash)
         $usuario = UsuarioBD::with('telefonoRegistro')->where('correo', $correo)->first();
 
-        if ($usuario && $usuario->password && Hash::check($contrasena, $usuario->password)) {
-            RateLimiter::clear($clave);
-            $request->session()->regenerate();
-            $request->session()->put('usuario', [
-                'id_persona' => $usuario->id_persona,
-                'nombre' => $usuario->nombre,
-                'correo' => $usuario->correo,
-                'telefono' => $usuario->telefono,
-                'rol' => $this->roles[$usuario->rol] ?? $usuario->rol,
-                'rolCodigo' => $usuario->rol,
-            ]);
+        if ($usuario && Hash::check($contrasena, $usuario->password)) {
+            if ($usuario->estado !== 'Activo') {
+                return back()->withInput(['correo' => $correo])
+                    ->withErrors(['login' => 'Tu cuenta está suspendida. Contacta al administrador.']);
+            }
+
+            IntentoLogin::where('correo', $correo)->delete();
+            $this->abrirSesion($request, $usuario);
+
             return redirect()->route('panel');
         }
 
-        // Mensaje genérico: no revela si el correo existe o no
-        RateLimiter::hit($clave, $this->segundosBloqueo);
-        $restantes = RateLimiter::remaining($clave, $this->maxIntentos);
+        $registro->intentos = ((int) $registro->intentos) + 1;
 
-        $mensaje = $restantes > 0
-            ? 'Datos incorrectos. Te quedan ' . $restantes . ' intento(s).'
-            : 'Datos incorrectos. Cuenta bloqueada temporalmente.';
+        if ($registro->intentos >= $maxIntentos) {
+            $registro->intentos = 0;
+            $registro->bloqueado_hasta = now()->addMinutes($minutosBloqueo);
+            $registro->save();
 
-        return back()->withInput(['correo' => $correo])->withErrors(['login' => $mensaje]);
+            return back()->withInput(['correo' => $correo])
+                ->withErrors(['login' => 'Superaste los ' . $maxIntentos . ' intentos permitidos. Tu acceso queda bloqueado durante ' . $minutosBloqueo . ' minutos.']);
+        }
+
+        $registro->save();
+        $restantes = $maxIntentos - $registro->intentos;
+
+        return back()->withInput(['correo' => $correo])
+            ->withErrors(['login' => 'Datos incorrectos. Te quedan ' . $restantes . ' intento(s).']);
     }
 
-    // ---------- Registro ----------
     public function mostrarRegistro()
     {
         if (session()->has('usuario')) {
             return redirect()->route('panel');
         }
+
         return view('registro');
     }
 
     public function registro(Request $request)
     {
+        $soloLetras = '/^[\pL]+(?:\s[\pL]+)*$/u';
+
         $datos = $request->validate([
-            'tipo_documento' => ['required', 'string', 'max:20'],
-            'num_documento' => ['required', 'string', 'max:20', 'unique:personas,num_documento'],
-            'primer_nombre' => ['required', 'string', 'max:25', 'regex:/^[\pL\s]+$/u'],
-            'segundo_nombre' => ['nullable', 'string', 'max:25', 'regex:/^[\pL\s]+$/u'],
-            'primer_apellido' => ['required', 'string', 'max:25', 'regex:/^[\pL\s]+$/u'],
-            'segundo_apellido' => ['nullable', 'string', 'max:25', 'regex:/^[\pL\s]+$/u'],
+            'tipo_documento' => ['required', 'in:CC,TI,CE,Pasaporte'],
+            'num_documento' => ['required', 'regex:/^[0-9]+$/', 'digits_between:10,20', 'unique:personas,num_documento'],
+            'primer_nombre' => ['required', 'string', 'max:25', 'regex:' . $soloLetras],
+            'segundo_nombre' => ['nullable', 'string', 'max:25', 'regex:' . $soloLetras],
+            'primer_apellido' => ['required', 'string', 'max:25', 'regex:' . $soloLetras],
+            'segundo_apellido' => ['nullable', 'string', 'max:25', 'regex:' . $soloLetras],
             'correo' => ['required', 'email', 'max:100', 'unique:personas,correo', function ($atributo, $valor, $fail) {
                 $dominio = strtolower(substr(strrchr($valor, '@') ?: '', 1));
-                if (!in_array($dominio, $this->dominios, true)) $fail('Usa un correo de Gmail, Hotmail, Outlook, Yahoo, Live, MSN, iCloud, Proton o SENA.');
+
+                if (!in_array($dominio, $this->dominios, true)) {
+                    $fail('Usa un correo de Gmail, Hotmail, Outlook, Yahoo, Live, MSN, iCloud, Proton o SENA.');
+                }
             }],
-            'telefono' => ['required', 'regex:/^[0-9]{10,15}$/'],
+            'telefono' => ['required', 'regex:/^[0-9]+$/', 'digits_between:10,15'],
             'password' => ['required', 'string', 'min:8', 'regex:/[A-Z]/', 'regex:/[a-z]/', 'regex:/[0-9]/', 'regex:/[^a-zA-Z0-9]/'],
             'confirmar' => ['required', 'same:password'],
             'rol' => ['required', 'in:' . implode(',', array_keys($this->roles))],
+            'codigo_admin' => ['nullable', 'string', 'max:100'],
         ], [
+            'tipo_documento.in' => 'Selecciona un tipo de documento válido.',
+            'num_documento.regex' => 'El número de documento solo puede contener dígitos.',
+            'num_documento.digits_between' => 'El número de documento debe tener mínimo 10 dígitos.',
             'num_documento.unique' => 'Ya existe una persona registrada con ese documento.',
+            'primer_nombre.regex' => 'El primer nombre solo puede contener letras.',
+            'segundo_nombre.regex' => 'El segundo nombre solo puede contener letras.',
+            'primer_apellido.regex' => 'El primer apellido solo puede contener letras.',
+            'segundo_apellido.regex' => 'El segundo apellido solo puede contener letras.',
             'correo.unique' => 'Ya existe una cuenta con ese correo. Inicia sesión.',
-            'telefono.regex' => 'El teléfono debe tener entre 10 y 15 dígitos.',
+            'telefono.regex' => 'El teléfono solo puede contener dígitos.',
+            'telefono.digits_between' => 'El teléfono debe tener mínimo 10 dígitos.',
+            'password.min' => 'La contraseña debe tener mínimo 8 caracteres.',
+            'password.regex' => 'La contraseña debe incluir mayúscula, minúscula, número y símbolo.',
             'confirmar.same' => 'Las contraseñas no coinciden.',
+            'rol.in' => 'Selecciona un rol válido.',
         ]);
+
+        if ($datos['rol'] === 'administrador') {
+            $claveLimite = 'codigo-admin|' . $request->ip();
+            $esperado = (string) config('limites.codigo_administrador');
+            $ingresado = (string) ($datos['codigo_admin'] ?? '');
+
+            if (RateLimiter::tooManyAttempts($claveLimite, 5)) {
+                return back()->withInput($request->except(['password', 'confirmar', 'codigo_admin']))
+                    ->withErrors(['codigo_admin' => 'Demasiados intentos con el código de administrador. Intenta de nuevo en ' . ceil(RateLimiter::availableIn($claveLimite) / 60) . ' minuto(s).']);
+            }
+
+            if ($esperado === '' || !hash_equals($esperado, $ingresado)) {
+                RateLimiter::hit($claveLimite, 900);
+
+                return back()->withInput($request->except(['password', 'confirmar', 'codigo_admin']))
+                    ->withErrors(['codigo_admin' => 'El código de autorización de administrador es incorrecto.']);
+            }
+
+            RateLimiter::clear($claveLimite);
+        }
 
         $usuario = DB::transaction(function () use ($datos) {
             $persona = UsuarioBD::create([
@@ -149,6 +205,7 @@ class ControladorUsuario extends Controller
                 'correo' => strtolower($datos['correo']),
                 'password' => Hash::make($datos['password']),
                 'rol' => $datos['rol'],
+                'estado' => 'Activo',
             ]);
 
             Telefono::create([
@@ -161,10 +218,10 @@ class ControladorUsuario extends Controller
         });
 
         $this->abrirSesion($request, $usuario);
+
         return redirect()->route('panel');
     }
 
-    // ---------- Recuperar contraseña ----------
     public function mostrarRecuperar()
     {
         return view('recuperar');
@@ -178,18 +235,16 @@ class ControladorUsuario extends Controller
             return back()->withInput(['correo' => $correo])
                 ->withErrors(['recuperar' => 'Escribe tu correo de registro para enviar el enlace.']);
         }
+
         if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
             return back()->withInput(['correo' => $correo])
                 ->withErrors(['recuperar' => 'El correo no es válido. Revisa los puntos y el @.']);
         }
 
-        // Mismo mensaje exista o no la cuenta (no se revela qué correos están registrados).
-        // Igual que en el MVC, todavía no se envía ningún correo.
         return redirect()->route('login')
             ->with('mensaje', 'Si el correo está registrado, recibirás las instrucciones para restablecer tu contraseña.');
     }
 
-    // ---------- Panel según el rol ----------
     public function panel(Request $request)
     {
         $sesion = $request->session()->get('usuario');
@@ -200,16 +255,16 @@ class ControladorUsuario extends Controller
 
         $rol = $sesion['rolCodigo'] ?? null;
 
-        if (!$rol || !isset($this->paneles[$rol])) {
+        if (!$rol || !isset($this->roles[$rol])) {
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+
             return redirect()->route('inicio');
         }
 
         return redirect()->route('panel.' . $rol);
     }
 
-    // ---------- Cerrar sesión ----------
     public function salir(Request $request)
     {
         $request->session()->invalidate();
@@ -218,72 +273,16 @@ class ControladorUsuario extends Controller
         return redirect()->route('inicio');
     }
 
-    // Guarda en la sesión los datos del usuario (sin contraseña)
-    private function abrirSesion(Request $request, UsuarioBD $usuario)
+    private function abrirSesion(Request $request, UsuarioBD $usuario): void
     {
         $request->session()->regenerate();
         $request->session()->put('usuario', [
             'id_persona' => $usuario->id_persona,
-            'nombre'    => $usuario->nombre,
-            'correo'    => $usuario->correo,
-            'telefono'  => $usuario->telefono,
-            'rol'       => $this->roles[$usuario->rol] ?? $usuario->rol,
+            'nombre' => $usuario->nombre,
+            'correo' => $usuario->correo,
+            'telefono' => $usuario->telefono,
+            'rol' => $this->roles[$usuario->rol] ?? $usuario->rol,
             'rolCodigo' => $usuario->rol,
         ]);
     }
-    // ---------- Guardar Torneo del Organizador ----------
-    public function guardarTorneo(Request $request)
-    {
-        $datos = $request->validate([
-            'nombre' => ['required', 'string', 'max:20'],
-            'id_localidad' => ['required', 'integer'],
-            'id_categoria' => ['required', 'integer'],
-            'cupos_maximos' => ['required', 'integer'],
-            'fecha_inicio' => [
-                'required',
-                'date',
-                'after_or_equal:2026-01-01',
-                'before_or_equal:2030-12-31'
-            ],
-            'fecha_fin' => [
-                'nullable',
-                'date',
-                'after_or_equal:fecha_inicio',
-                'before_or_equal:2030-12-31'
-            ],
-            'estado' => ['required', 'string', 'max:20'],
-        ], [
-            'nombre.max' => 'El nombre del torneo no puede superar los 20 caracteres.',
-            'fecha_inicio.after_or_equal' => 'La fecha de inicio no puede ser menor al año 2026.',
-            'fecha_inicio.before_or_equal' => 'La fecha de inicio no puede superar el año 2030.',
-            'fecha_fin.after_or_equal' => 'La fecha de fin debe ser posterior o igual a la fecha de inicio.',
-            'fecha_fin.before_or_equal' => 'La fecha de fin no puede superar el año 2030.',
-        ]);
-
-        Torneo::create([
-            'id_localidad' => $datos['id_localidad'],
-            'id_categoria' => $datos['id_categoria'],
-            'id_organizador' => session('usuario')['id_persona'],
-            'nombre' => $datos['nombre'],
-            'fecha_inicio' => $datos['fecha_inicio'],
-            'fecha_fin' => $datos['fecha_fin'] ?? null,
-            'estado' => $datos['estado'],
-            'cupos_maximos' => $datos['cupos_maximos'],
-        ]);
-
-        return redirect()->back()->with('success', '¡Torneo publicado con éxito!');
-
-    }
-    public function mostrarPanel(Request $request, string $rol)
-{
-    $sesion = $request->session()->get('usuario');
-    $datosVista = ['sesion' => $sesion];
-
-    // Si el rol es organizador, consultamos sus torneos en la base de datos
-    if ($rol === 'organizador') {
-        $datosVista['torneos'] = Torneo::where('id_organizador', $sesion['id_persona'])->get();
-    }
-
-    return view($this->paneles[$rol], $datosVista);
-}
 }

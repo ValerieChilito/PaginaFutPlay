@@ -1,29 +1,39 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
     plugins: [
         laravel({
             input: [
-                'resources/css/app.css',
                 'resources/js/app.js',
-                // Archivos originales de FutPlay
-                'resources/css/estilos.css',
-                'resources/css/alertas.css',
-                'resources/css/dashboard.css',
-                'resources/js/main.js',
-                'resources/js/verpassword.js',
-                'resources/js/formularios.js',
-                'resources/js/auth.js',
-                'resources/js/dashboard.js',
-                'resources/js/dashboard-organizador.js',
-                'resources/js/dashboard-arbitro.js',
-                'resources/js/dashboard-entrenador.js',
+                'resources/css/componentes/base.css',
+                'resources/css/componentes/cabecera.css',
+                'resources/css/componentes/pie.css',
+                'resources/css/componentes/alertas.css',
+                'resources/css/componentes/modales.css',
+                'resources/css/componentes/panelComun.css',
+                'resources/css/auth/formulario.css',
+                'resources/css/auth/enlaces.css',
+                'resources/css/paginas/inicio.css',
+                'resources/css/dashboards/dashboardBase.css',
+                'resources/css/dashboards/dashboardJugador.css',
+                'resources/css/dashboards/dashboardOrganizador.css',
+                'resources/css/dashboards/dashboardArbitro.css',
+                'resources/css/dashboards/dashboardEntrenador.css',
+                'resources/css/dashboards/dashboardAdministrador.css',
+                'resources/js/componentes/verPassword.js',
+                'resources/js/componentes/bloqueoEntradas.js',
+                'resources/js/auth/validacionAuth.js',
+                'resources/js/auth/codigoAdmin.js',
+                'resources/js/paginas/inicio.js',
+                'resources/js/dashboards/navegacion.js',
+                'resources/js/dashboards/jugador.js',
+                'resources/js/dashboards/organizador.js',
+                'resources/js/dashboards/arbitro.js',
+                'resources/js/dashboards/entrenador.js',
             ],
             refresh: true,
         }),
-        tailwindcss(),
     ],
     server: {
         watch: {

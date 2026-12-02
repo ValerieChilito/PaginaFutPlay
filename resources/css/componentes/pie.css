@@ -1,0 +1,36 @@
+.footer {
+    background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
+                url('../../images/FondoPieDePagina.jpg') center / cover;
+    color: #e8f5e9;
+    text-align: center;
+    padding: 22px 1rem;
+}
+
+.footer p {
+    margin-bottom: 6px;
+}
+
+.redes-sociales {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.redes-sociales a {
+    color: #ffffff;
+    background-color: #2d6a4f;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.redes-sociales a:hover {
+    background-color: #52b788;
+    transform: translateY(-3px);
+}

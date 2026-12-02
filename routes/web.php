@@ -1,98 +1,62 @@
-
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ControladorUsuario;
+use App\Http\Controllers\ControladorAdministrador;
+use App\Http\Controllers\ControladorArbitro;
+use App\Http\Controllers\ControladorEntrenador;
+use App\Http\Controllers\ControladorJugador;
+use App\Http\Controllers\ControladorOrganizador;
 use App\Http\Controllers\ControladorTarifa;
-use App\Http\Controllers\UsuarioCRUDController;
-use App\Http\Controllers\ReporteController;
-use App\Http\Middleware\RolRequerido;
+use App\Http\Controllers\ControladorUsuario;
+use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web'])->group(function () {
-    
-    // 1. Ruta para mostrar el panel del organizador (Carga la vista con los torneos actuales)
-    Route::get('/organizador', [ControladorUsuario::class, 'mostrarDashboardOrganizador'])->name('panel.organizador');
+Route::get('/', [ControladorUsuario::class, 'inicio'])->name('inicio');
 
-    // 2. Ruta para procesar el formulario y guardar el torneo en la base de datos (POST)
-    Route::post('/torneos/guardar', [ControladorUsuario::class, 'guardarTorneo'])->name('torneos.store');
+Route::get('/login', [ControladorUsuario::class, 'mostrarLogin'])->name('login');
+Route::post('/login', [ControladorUsuario::class, 'login'])->name('login.enviar');
 
-});
-Route::post('/torneos/guardar', [ControladorUsuario::class, 'guardarTorneo'])->name('torneos.store');
-// CRUD de usuarios
-Route::resource('usuarios', UsuarioCRUDController::class);
+Route::get('/registro', [ControladorUsuario::class, 'mostrarRegistro'])->name('registro');
+Route::post('/registro', [ControladorUsuario::class, 'registro'])->name('registro.enviar');
 
-// Reportes
-Route::get('/reporte/usuarios', [ReporteController::class, 'usuarios'])
-    ->name('reporte.usuarios');
+Route::get('/recuperar', [ControladorUsuario::class, 'mostrarRecuperar'])->name('recuperar');
+Route::post('/recuperar', [ControladorUsuario::class, 'recuperar'])->name('recuperar.enviar');
 
-// Página principal
-Route::get('/', [ControladorUsuario::class, 'inicio'])
-    ->name('inicio');
+Route::get('/panel', [ControladorUsuario::class, 'panel'])->name('panel');
+Route::post('/salir', [ControladorUsuario::class, 'salir'])->name('salir');
 
-// Inicio de sesión
-Route::get('/login', [ControladorUsuario::class, 'mostrarLogin'])
-    ->name('login');
-
-Route::post('/login', [ControladorUsuario::class, 'login'])
-    ->name('login.enviar');
-
-// Registro
-Route::get('/registro', [ControladorUsuario::class, 'mostrarRegistro'])
-    ->name('registro');
-
-Route::post('/registro', [ControladorUsuario::class, 'registro'])
-    ->name('registro.enviar');
-
-// Recuperar contraseña
-Route::get('/recuperar', [ControladorUsuario::class, 'mostrarRecuperar'])
-    ->name('recuperar');
-
-Route::post('/recuperar', [ControladorUsuario::class, 'recuperar'])
-    ->name('recuperar.enviar');
-
-// Panel principal
-Route::get('/panel', [ControladorUsuario::class, 'panel'])
-    ->name('panel');
-
-// Cerrar sesión
-Route::post('/salir', [ControladorUsuario::class, 'salir'])
-    ->name('salir');
-
-// Panel de jugador
-Route::middleware([RolRequerido::class . ':jugador'])->group(function () {
-    Route::get('/jugador', [ControladorUsuario::class, 'mostrarPanel'])
-        ->defaults('rol', 'jugador')
-        ->name('panel.jugador');
+Route::middleware('rol:jugador')->prefix('jugador')->group(function () {
+    Route::get('/', [ControladorJugador::class, 'panel'])->name('panel.jugador');
+    Route::post('/torneos/{torneo}/inscribir', [ControladorJugador::class, 'inscribir'])->name('jugador.inscribir');
 });
 
-// Panel de organizador
-Route::middleware([RolRequerido::class . ':organizador'])->group(function () {
-    Route::get('/organizador', [ControladorUsuario::class, 'mostrarPanel'])
-        ->defaults('rol', 'organizador')
-        ->name('panel.organizador');
+Route::middleware('rol:organizador')->prefix('organizador')->group(function () {
+    Route::get('/', [ControladorOrganizador::class, 'panel'])->name('panel.organizador');
+    Route::post('/torneos', [ControladorOrganizador::class, 'guardarTorneo'])->name('torneos.store');
+    Route::delete('/torneos/{torneo}', [ControladorOrganizador::class, 'eliminarTorneo'])->name('torneos.destroy');
+    Route::post('/convocatorias', [ControladorOrganizador::class, 'crearConvocatoria'])->name('convocatorias.store');
+    Route::post('/postulaciones/{postulacion}', [ControladorOrganizador::class, 'responderPostulacion'])->name('postulaciones.responder');
 });
 
-// Panel de árbitro
-Route::middleware([RolRequerido::class . ':arbitro'])->group(function () {
-    Route::get('/arbitro', [ControladorUsuario::class, 'mostrarPanel'])
-        ->defaults('rol', 'arbitro')
-        ->name('panel.arbitro');
+Route::middleware('rol:arbitro')->prefix('arbitro')->group(function () {
+    Route::get('/', [ControladorArbitro::class, 'panel'])->name('panel.arbitro');
+    Route::post('/convocatorias/{convocatoria}/postular', [ControladorArbitro::class, 'postular'])->name('arbitro.postular');
+    Route::post('/partidos/{partido}/planilla', [ControladorArbitro::class, 'planilla'])->name('arbitro.planilla');
 });
 
-// Panel de entrenador
-Route::middleware([RolRequerido::class . ':entrenador'])->group(function () {
-    Route::get('/entrenador', [ControladorUsuario::class, 'mostrarPanel'])
-        ->defaults('rol', 'entrenador')
-        ->name('panel.entrenador');
+Route::middleware('rol:entrenador')->prefix('entrenador')->group(function () {
+    Route::get('/', [ControladorEntrenador::class, 'panel'])->name('panel.entrenador');
+    Route::post('/disponibilidad', [ControladorEntrenador::class, 'disponibilidad'])->name('entrenador.disponibilidad');
+    Route::post('/equipos', [ControladorEntrenador::class, 'crearEquipo'])->name('entrenador.equipos.store');
+    Route::delete('/equipos/{equipo}', [ControladorEntrenador::class, 'eliminarEquipo'])->name('entrenador.equipos.destroy');
+    Route::post('/ofertas/{torneo}', [ControladorEntrenador::class, 'responderOferta'])->name('entrenador.ofertas.responder');
+    Route::delete('/ofertas/{torneo}', [ControladorEntrenador::class, 'reconsiderarOferta'])->name('entrenador.ofertas.reconsiderar');
 });
 
-// Panel de administrador
-Route::middleware([RolRequerido::class . ':administrador'])->group(function () {
-    Route::get('/administrador', [ControladorUsuario::class, 'mostrarPanel'])
-        ->defaults('rol', 'administrador')
-        ->name('panel.administrador');
+Route::middleware('rol:administrador')->prefix('administrador')->group(function () {
+    Route::get('/', [ControladorAdministrador::class, 'panel'])->name('panel.administrador');
+    Route::post('/usuarios/{persona}', [ControladorAdministrador::class, 'actualizarUsuario'])->name('admin.usuarios.update');
+    Route::delete('/usuarios/{persona}', [ControladorAdministrador::class, 'eliminarUsuario'])->name('admin.usuarios.destroy');
+    Route::post('/torneos/{torneo}', [ControladorAdministrador::class, 'actualizarTorneo'])->name('admin.torneos.update');
+    Route::delete('/torneos/{torneo}', [ControladorAdministrador::class, 'eliminarTorneo'])->name('admin.torneos.destroy');
 });
 
-// Guardar tarifa
-Route::post('/tarifa', [ControladorTarifa::class, 'guardar'])
-    ->name('tarifa.guardar');
+Route::middleware('rol:arbitro,entrenador')->post('/tarifa', [ControladorTarifa::class, 'guardar'])->name('tarifa.guardar');

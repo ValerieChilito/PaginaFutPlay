@@ -1,0 +1,11 @@
+.modal-tabla { width: 100%; border-collapse: collapse; text-align: center; margin-top: 10px; }
+.modal-tabla thead tr { background-color: #2d6a4f; color: white; }
+.modal-tabla th { padding: 6px; }
+.modal-tabla tbody tr { border-bottom: 1px solid #ddd; }
+.modal-tabla td { padding: 6px; }
+.modal-tabla td.izquierda { text-align: left; }
+.modal-nota { margin-top: 15px; font-size: 0.85rem; color: #555; }
+.modal-izquierda { text-align: left; }
+.modal-lista { text-align: left; margin-left: 15px; }
+.modal-bloque { text-align: left; background: #e8f5e9; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+.modal-bloque strong { color: #1b4332; }
