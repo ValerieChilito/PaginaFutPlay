@@ -6,7 +6,7 @@ SET time_zone = '+00:00';
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-DROP TABLE IF EXISTS `intento_login`, `estadistica_jugador`, `sancion`, `respuesta_entrenador`, `postulacion_arbitro`, `convocatoria_arbitro`, `perfil_profesional`, `comprobante`, `pago`, `clasificacion`, `partido`, `inscripcion`, `entrenamiento`, `equipojugador`, `equipocolor`, `jugadorposicion`, `disponibilidadarbitro`, `horarioadministrador`, `telefono`, `equipo`, `torneo`, `personas`, `posicion`, `metodopago`, `color`, `categoria`, `localidad`, `job_batches`, `jobs`, `failed_jobs`, `cache_locks`, `cache`, `migrations`;
+DROP TABLE IF EXISTS `api_token`, `intento_login`, `estadistica_jugador`, `sancion`, `respuesta_entrenador`, `postulacion_arbitro`, `convocatoria_arbitro`, `perfil_profesional`, `comprobante`, `pago`, `clasificacion`, `partido`, `inscripcion`, `entrenamiento`, `equipojugador`, `equipocolor`, `jugadorposicion`, `disponibilidadarbitro`, `horarioadministrador`, `telefono`, `equipo`, `torneo`, `personas`, `posicion`, `metodopago`, `color`, `categoria`, `localidad`, `job_batches`, `jobs`, `failed_jobs`, `cache_locks`, `cache`, `migrations`;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -180,6 +180,18 @@ CREATE TABLE `intento_login` (
   `bloqueado_hasta` datetime DEFAULT NULL,
   PRIMARY KEY (`correo`),
   CONSTRAINT `chk_intentos_login` CHECK (`intentos` <= 3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `api_token` (
+  `id_token` int(11) NOT NULL AUTO_INCREMENT,
+  `id_persona` int(11) NOT NULL,
+  `token_hash` char(64) NOT NULL,
+  `creado_en` datetime NOT NULL DEFAULT current_timestamp(),
+  `expira_en` datetime NOT NULL,
+  PRIMARY KEY (`id_token`),
+  UNIQUE KEY `uq_api_token_hash` (`token_hash`),
+  KEY `id_persona` (`id_persona`),
+  CONSTRAINT `api_token_ibfk_1` FOREIGN KEY (`id_persona`) REFERENCES `personas` (`id_persona`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `perfil_profesional` (

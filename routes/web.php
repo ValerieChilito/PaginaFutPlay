@@ -5,11 +5,14 @@ use App\Http\Controllers\ControladorArbitro;
 use App\Http\Controllers\ControladorEntrenador;
 use App\Http\Controllers\ControladorJugador;
 use App\Http\Controllers\ControladorOrganizador;
+use App\Http\Controllers\ControladorReporte;
 use App\Http\Controllers\ControladorTarifa;
 use App\Http\Controllers\ControladorUsuario;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ControladorUsuario::class, 'inicio'])->name('inicio');
+
+Route::view('/movil', 'movil.index')->name('movil');
 
 Route::get('/login', [ControladorUsuario::class, 'mostrarLogin'])->name('login');
 Route::post('/login', [ControladorUsuario::class, 'login'])->name('login.enviar');
@@ -57,6 +60,8 @@ Route::middleware('rol:administrador')->prefix('administrador')->group(function 
     Route::delete('/usuarios/{persona}', [ControladorAdministrador::class, 'eliminarUsuario'])->name('admin.usuarios.destroy');
     Route::post('/torneos/{torneo}', [ControladorAdministrador::class, 'actualizarTorneo'])->name('admin.torneos.update');
     Route::delete('/torneos/{torneo}', [ControladorAdministrador::class, 'eliminarTorneo'])->name('admin.torneos.destroy');
+    Route::get('/reportes/resumen', [ControladorReporte::class, 'resumen'])->name('admin.reportes.resumen');
+    Route::get('/reportes/{tipo}/csv', [ControladorReporte::class, 'csv'])->whereIn('tipo', ['usuarios', 'torneos', 'inscripciones', 'sueldos'])->name('admin.reportes.csv');
 });
 
 Route::middleware('rol:arbitro,entrenador')->post('/tarifa', [ControladorTarifa::class, 'guardar'])->name('tarifa.guardar');

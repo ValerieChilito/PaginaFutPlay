@@ -35,3 +35,22 @@ Para desarrollo: `npm run dev` en una segunda terminal.
 - Documento y teléfono: solo dígitos, mínimo 10.
 - Registro como administrador: exige el código `CODIGO_ADMIN` definido en `.env` (cámbialo antes de entregar). Si está vacío, nadie puede registrarse como administrador.
 - Login: 3 intentos fallidos bloquean el acceso 15 minutos (tabla `intento_login`).
+
+## API REST
+
+Base: `/api`. Respuestas en JSON. Autenticación con token `Authorization: Bearer <token>`.
+
+- `POST /api/login` devuelve el token.
+- `GET /api/torneos`, `GET /api/torneos/{id}`, `GET /api/localidades`, `GET /api/categorias`, `GET /api/posiciones`: públicos.
+- `POST /api/torneos` (organizador), `PUT|PATCH /api/torneos/{id}` y `DELETE /api/torneos/{id}` (organizador dueño o administrador).
+- `GET /api/mis-torneos`, `GET /api/yo`, `POST /api/logout`, `GET /api/reportes/resumen` (administrador).
+
+Códigos: 200, 201, 204, 401, 403, 404, 409, 422, 423.
+
+## Reportes
+
+Panel del administrador, sección Reportes: reporte general imprimible (PDF desde el navegador) y CSV de usuarios, torneos, inscripciones y sueldos.
+
+## Componente móvil
+
+`/movil`: aplicación web móvil instalable (manifest y service worker) que consume la API.

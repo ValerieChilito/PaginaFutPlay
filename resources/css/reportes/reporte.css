@@ -1,0 +1,92 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.pagina-reporte {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f1f5f2;
+    color: #1b4332;
+}
+
+.reporte {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.reporte-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-bottom: 3px solid #2d6a4f;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+}
+
+.reporte-cabecera p {
+    color: #555;
+    margin-top: 4px;
+}
+
+.reporte-acciones {
+    display: flex;
+    gap: 10px;
+}
+
+.reporte-boton {
+    background: #2d6a4f;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.reporte-boton-claro {
+    background: #52b788;
+}
+
+.reporte section {
+    margin-bottom: 28px;
+}
+
+.reporte h2 {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+}
+
+.reporte-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.reporte-tabla th {
+    background: #2d6a4f;
+    color: #ffffff;
+    text-align: left;
+    padding: 10px;
+    font-size: 0.85rem;
+}
+
+.reporte-tabla td {
+    padding: 10px;
+    border-bottom: 1px solid #e0e6e2;
+    font-size: 0.9rem;
+}
+
+@media print {
+    .pagina-reporte {
+        background: #ffffff;
+    }
+
+    .reporte-acciones {
+        display: none;
+    }
+}

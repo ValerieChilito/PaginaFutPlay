@@ -1,0 +1,272 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.movil {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f1f5f2;
+    color: #1b4332;
+    min-height: 100vh;
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+
+.movil-cabecera {
+    background: #1b4332;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.movil-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #ffffff;
+}
+
+.movil-cabecera h1 {
+    font-size: 1.3rem;
+}
+
+.movil-cabecera p {
+    font-size: 0.8rem;
+    color: #b7e4c7;
+}
+
+.movil-contenido {
+    padding: 16px;
+}
+
+.movil-vista {
+    display: none;
+}
+
+.movil-vista.activa {
+    display: block;
+}
+
+.movil-vista h2 {
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+}
+
+.movil-vista h3 {
+    margin: 18px 0 8px;
+    font-size: 1.05rem;
+}
+
+.movil-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.movil input,
+.movil select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #b7c9bd;
+    border-radius: 10px;
+    font-size: 1rem;
+    background: #ffffff;
+    color: #1b4332;
+}
+
+.movil-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.movil-formulario label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.movil-boton {
+    margin-top: 12px;
+    background: #2d6a4f;
+    color: #ffffff;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.movil-boton-claro {
+    background: #52b788;
+}
+
+.movil-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.movil-tarjeta {
+    background: #ffffff;
+    padding: 14px;
+    border-radius: 14px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.movil-tarjeta h3 {
+    margin: 0 0 6px;
+}
+
+.movil-tarjeta p {
+    font-size: 0.9rem;
+    color: #40574b;
+    margin-bottom: 3px;
+}
+
+.movil-premio {
+    font-weight: 700;
+    color: #2a9d8f;
+}
+
+.movil-acciones {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.movil-boton-chico {
+    background: #1b4332;
+    color: #ffffff;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.movil-boton-peligro {
+    background: #e76f51;
+}
+
+.movil-fila-posicion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.movil-fila-posicion div {
+    flex: 1;
+}
+
+.movil-puesto {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #2d6a4f;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.movil-vacio {
+    text-align: center;
+    color: #777;
+    padding: 20px;
+}
+
+.movil-saludo {
+    margin-bottom: 12px;
+}
+
+.movil-aviso {
+    position: fixed;
+    top: calc(76px + env(safe-area-inset-top));
+    left: 16px;
+    right: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    z-index: 30;
+    font-size: 0.95rem;
+}
+
+.movil-aviso-ok {
+    background: #d8f3dc;
+    color: #1b4332;
+    border: 1px solid #52b788;
+}
+
+.movil-aviso-error {
+    background: #fde2e0;
+    color: #8a1c13;
+    border: 1px solid #e76f51;
+}
+
+.movil-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    background: #ffffff;
+    border-top: 1px solid #d3dfd7;
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 20;
+}
+
+.movil-nav-boton {
+    flex: 1;
+    padding: 16px 8px;
+    background: transparent;
+    border: none;
+    font-size: 0.95rem;
+    color: #5c7366;
+    cursor: pointer;
+}
+
+.movil-nav-boton.activo {
+    color: #2d6a4f;
+    font-weight: 700;
+    border-top: 3px solid #2d6a4f;
+}
+
+.movil-dialogo {
+    width: calc(100% - 32px);
+    max-width: 420px;
+    margin: auto;
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+}
+
+.movil-dialogo::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.movil-dialogo p {
+    margin-bottom: 6px;
+}
+
+@media (min-width: 700px) {
+    .movil-contenido {
+        max-width: 640px;
+        margin: 0 auto;
+    }
+}

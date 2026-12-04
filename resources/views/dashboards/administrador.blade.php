@@ -19,6 +19,7 @@
                 <a href="#usuarios" data-seccion-destino="usuarios"><i class="fa-solid fa-users-gear"></i> Usuarios y Roles</a>
                 <a href="#torneos" data-seccion-destino="torneos"><i class="fa-solid fa-trophy"></i> Torneos</a>
                 <a href="#sueldos" data-seccion-destino="sueldos"><i class="fa-solid fa-money-bill-wave"></i> Sueldos</a>
+                <a href="#reportes" data-seccion-destino="reportes"><i class="fa-solid fa-file-export"></i> Reportes</a>
             </nav>
             <div class="sidebar-footer">
                 <a href="{{ route('inicio') }}" class="btn-sidebar-home"><i class="fa-solid fa-house"></i> Volver al Inicio</a>
@@ -197,6 +198,18 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+            </section>
+
+            <section class="card-panel seccion-panel" id="seccion-reportes">
+                <h3><i class="fa-solid fa-file-export"></i> Reportes exportables</h3>
+                <p class="texto-suave">Los reportes se generan al momento con los datos guardados en la base de datos. Los archivos CSV se abren directamente en Excel.</p>
+                <div class="lista-reportes">
+                    <a class="btn-ok-sm enlace-boton" href="{{ route('admin.reportes.resumen') }}"><i class="fa-solid fa-chart-column"></i> Reporte general (imprimir o PDF)</a>
+                    <a class="btn-ok-sm enlace-boton" href="{{ route('admin.reportes.csv', 'usuarios') }}"><i class="fa-solid fa-file-csv"></i> Usuarios (CSV)</a>
+                    <a class="btn-ok-sm enlace-boton" href="{{ route('admin.reportes.csv', 'torneos') }}"><i class="fa-solid fa-file-csv"></i> Torneos (CSV)</a>
+                    <a class="btn-ok-sm enlace-boton" href="{{ route('admin.reportes.csv', 'inscripciones') }}"><i class="fa-solid fa-file-csv"></i> Inscripciones (CSV)</a>
+                    <a class="btn-ok-sm enlace-boton" href="{{ route('admin.reportes.csv', 'sueldos') }}"><i class="fa-solid fa-file-csv"></i> Sueldos (CSV)</a>
                 </div>
             </section>
         </main>
